@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kho Mẫu Edit — XML, CapCut &amp; Alight Motion</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-badge">TQĐ</span>
+        <span>Kho Mẫu Edit</span>
+      </a>
+      <div class="nav-actions">
+        <button class="btn" type="button" id="btnCheDoDuyet">Duyệt bài (Admin)</button>
+        <button class="btn" type="button" id="btnCopySubmitLink">Copy link gửi sản phẩm</button>
+        <button class="btn btn-primary" type="button" id="btnMoModal">+ Thêm link mẫu</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Tổng hợp Link XML, CapCut &amp; Alight Motion</h1>
+      <p>
+        Tải nhanh preset, mở trực tiếp mẫu dựng video và sao chép liên kết chỉ với một chạm.
+        Cộng đồng có thể gửi sản phẩm chia sẻ, chờ duyệt trước khi hiển thị công khai.
+      </p>
+    </section>
+
+    <section class="toolbar">
+      <div class="filters" id="boLoc">
+        <button class="chip active" data-loai="ALL">Tất cả</button>
+        <button class="chip" data-loai="XML">File XML</button>
+        <button class="chip" data-loai="CAPCUT">CapCut</button>
+        <button class="chip" data-loai="ALIGHT_MOTION">Alight Motion</button>
+      </div>
+      <div class="search-box">
+        <input type="search" id="oTimKiem" placeholder="Tìm tên mẫu, hiệu ứng, nhạc nền..." />
+      </div>
+    </section>
+
+    <section class="sub-toolbar">
+      <div class="quick-add-group" id="nhomNutThemApp">
+        <button class="btn btn-sm" type="button" data-add-loai="XML">+ Thêm XML</button>
+        <button class="btn btn-sm" type="button" data-add-loai="CAPCUT">+ Thêm CapCut</button>
+        <button class="btn btn-sm" type="button" data-add-loai="ALIGHT_MOTION">+ Thêm Alight Motion</button>
+      </div>
+      <span class="meta" id="trangThaiCheDo">Đang hiển thị: Đã duyệt</span>
+    </section>
+
+    <section class="grid" id="danhSachMau"></section>
+
+    <section class="guide">
+      <h2>Hướng dẫn sử dụng nhanh cho người xem</h2>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <h4>1. Link / File XML</h4>
+          <p>Tải file <strong>.xml</strong> về máy, sau đó nhập vào phần mềm hỗ trợ dự án rồi thay ảnh/video.</p>
+        </div>
+        <div class="guide-item">
+          <h4>2. Link CapCut</h4>
+          <p>Nhấn <strong>Mở mẫu CapCut</strong> để chuyển tới CapCut, chọn <strong>Sử dụng mẫu</strong>, ghép clip cá nhân và xuất video.</p>
+        </div>
+        <div class="guide-item">
+          <h4>3. Link Alight Motion</h4>
+          <p>Mở liên kết chia sẻ dự án trực tiếp trong ứng dụng Alight Motion, kiểm tra font chữ và hiệu ứng rồi xuất bản.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      © Nơi Lưu Trữ Những Sản Phẩm Của Bạn
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="modalBackdrop" aria-hidden="true">
+    <div class="modal">
+      <h3>Thêm mẫu edit mới</h3>
+      <form id="formThemMau">
+        <div class="field">
+          <label for="tenMau">Tên mẫu</label>
+          <input id="tenMau" required placeholder="Ví dụ: Chuyển cảnh giật beat TikTok" />
+        </div>
+        <div class="field">
+          <label for="nguoiGui">Tên người chia sẻ</label>
+          <input id="nguoiGui" placeholder="Ví dụ: Minh Anh hoặc @creator" />
+        </div>
+        <div class="field">
+          <label for="loaiMau">Loại liên kết</label>
+          <select id="loaiMau">
+            <option value="XML">File XML</option>
+            <option value="CAPCUT">CapCut</option>
+            <option value="ALIGHT_MOTION">Alight Motion</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="linkMau">Đường dẫn (URL / link tải XML / link mẫu)</label>
+          <input id="linkMau" type="url" required placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label for="thongSo">Thông số (tùy chọn)</label>
+          <input id="thongSo" placeholder="Ví dụ: 9:16 • 60fps • Không cần Pro" />
+        </div>
+        <div class="field">
+          <label for="moTa">Mô tả ngắn</label>
+          <textarea id="moTa" rows="3" required placeholder="Ghi chú cách ghép ảnh, nhạc hoặc lưu ý cho người dùng..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn" id="btnDongModal">Hủy</button>
+          <button type="submit" class="btn btn-primary">Gửi mẫu</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Đã sao chép liên kết!</div>
+
+  <script>
+    const KHOA_LUU_TRU = "kho_mau_edit_vn_v1";
+
+    const MAU_MAC_DINH = [
+      {
+        id: "xml-01",
+        ten: "Preset Driver (XML)",
+        loai: "XML",
+        nguoiGui: "Admin",
+        thongSo: "9:16 Hoặc 16:9 • 12-60fps • File .xml",
+        moTa: "Tệp dự án XML phù hợp cho đoạn cao trào, dễ căn keyframe và thay lớp ảnh gốc.",
+        lienKet: "https://drive.google.com/",
+        status: "approved"
+      },
+      {
+        id: "cc-01",
+        ten: "Mẫu CapCut Biến Hình Nhịp Nhanh",
+        loai: "CAPCUT",
+        nguoiGui: "Admin",
+        thongSo: "9:16 • 12 ảnh • Miễn phí",
+        moTa: "Tự động khớp beat nhạc, chỉ cần chọn 12 ảnh chân dung hoặc khoảnh khắc du lịch.",
+        lienKet: "https://www.capcut.com/vi-vn/template",
+        status: "approved"
+      },
+      {
+        id: "am-01",
+        ten: "Dự Án Alight Motion Glow & Twixtor",
+        loai: "ALIGHT_MOTION",
+        nguoiGui: "Admin",
+        thongSo: "4:5 • 60fps • Chia sẻ trực tiếp",
+        moTa: "Hiệu ứng phát sáng viền và làm chậm chuyển động, tối ưu cho video ngắn.",
+        lienKet: "https://alightmotion.com/",
+        status: "approved"
+      }
+    ];
+
+    const NHAN_LOAI = {
+      XML: { tenApp: "XML", className: "tag-xml", nut: "Tải / Mở XML" },
+      CAPCUT: { tenApp: "CapCut", className: "tag-capcut", nut: "Mở mẫu CapCut" },
+      ALIGHT_MOTION: { tenApp: "Alight Motion", className: "tag-am", nut: "Mở Alight Motion" }
+    };
+
+    let duLieuMau = taiDuLieu();
+    let loaiDangChon = "ALL";
+    let tuKhoa = "";
+    let cheDoXem = "approved";
+    let adminKey = sessionStorage.getItem("kho_mau_admin_key") || "";
+
+    const elDanhSach = document.getElementById("danhSachMau");
+    const elTimKiem = document.getElementById("oTimKiem");
+    const elBoLoc = document.getElementById("boLoc");
+    const elToast = document.getElementById("toast");
+    const elBackdrop = document.getElementById("modalBackdrop");
+    const selectLoaiMau = document.getElementById("loaiMau");
+    const elTrangThaiCheDo = document.getElementById("trangThaiCheDo");
+    const btnCheDoDuyet = document.getElementById("btnCheDoDuyet");
+
+    function escapeHtml(str = "") {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+
+    function taiDuLieu() {
+      try {
+        const raw = localStorage.getItem(KHOA_LUU_TRU);
+        if (!raw) return [...MAU_MAC_DINH];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [...MAU_MAC_DINH];
+      } catch {
+        return [...MAU_MAC_DINH];
+      }
+    }
+
+    function luuDuLieu() {
+      localStorage.setItem(KHOA_LUU_TRU, JSON.stringify(duLieuMau));
+    }
+
+    function hienThongBao(noiDung) {
+      elToast.textContent = noiDung;
+      elToast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => elToast.classList.remove("show"), 2200);
+    }
+
+    function anToanUrl(url) {
+      try {
+        const u = new URL(url);
+        return u.protocol === "https:" || u.protocol === "http:" ? u.href : "#";
+      } catch {
+        return "#";
+      }
+    }
+
+    function layDriveId(url) {
+      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return match ? match[1] : null;
+    }
+
+    function chuanHoaLienKet(item) {
+      const cfg = NHAN_LOAI[item.loai] || NHAN_LOAI.XML;
+      const href = anToanUrl(item.lienKet);
+      const driveId = layDriveId(href);
+      return {
+        cfg,
+        href,
+        nhanNut: cfg.nut,
+        taiTrucTiep: driveId ? `https://drive.google.com/uc?export=download&id=${driveId}` : ""
+      };
+    }
+
+    function taoLinkGuiSanPham(prefill = {}) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("submit", "1");
+      if (prefill.ten) url.searchParams.set("ten", prefill.ten);
+      if (prefill.loai) url.searchParams.set("loai", prefill.loai);
+      if (prefill.link) url.searchParams.set("link", prefill.link);
+      if (prefill.thongSo) url.searchParams.set("thongSo", prefill.thongSo);
+      if (prefill.moTa) url.searchParams.set("moTa", prefill.moTa);
+      return url.toString();
+    }
+
+    function capNhatNhanCheDo() {
+      if (cheDoXem === "pending") {
+        elTrangThaiCheDo.textContent = "Đang hiển thị: Chờ duyệt (Admin)";
+        btnCheDoDuyet.textContent = "Về danh sách công khai";
+      } else {
+        elTrangThaiCheDo.textContent = "Đang hiển thị: Đã duyệt";
+        btnCheDoDuyet.textContent = "Duyệt bài (Admin)";
+      }
+    }
+
+    async function taiDuLieuTuServer() {
+      capNhatNhanCheDo();
+      try {
+        const headers = adminKey ? { "x-admin-key": adminKey } : {};
+        const res = await fetch(`/api/templates?status=${encodeURIComponent(cheDoXem)}`, { headers });
+        if (!res.ok) throw new Error("API unavailable");
+        const data = await res.json();
+        duLieuMau = Array.isArray(data.items) ? data.items : [];
+        if (cheDoXem === "approved") luuDuLieu();
+      } catch {
+        const local = taiDuLieu();
+        duLieuMau = cheDoXem === "pending"
+          ? local.filter((m) => m.status === "pending")
+          : local.filter((m) => m.status !== "pending");
+      }
+      renderDanhSach();
+    }
+
+    function renderDanhSach() {
+      const ketQua = duLieuMau.filter((item) => {
+        const khopLoai = loaiDangChon === "ALL" || item.loai === loaiDangChon;
+        const chuoiTim = `${item.ten} ${item.moTa} ${item.thongSo || ""} ${item.nguoiGui || ""} ${item.loai}`.toLowerCase();
+        const khopTuKhoa = !tuKhoa || chuoiTim.includes(tuKhoa.toLowerCase());
+        return khopLoai && khopTuKhoa;
+      });
+
+      if (!ketQua.length) {
+        elDanhSach.innerHTML = `<p style="color: var(--muted);">Không tìm thấy mẫu phù hợp với bộ lọc hiện tại.</p>`;
+        return;
+      }
+
+      elDanhSach.innerHTML = ketQua.map((item) => {
+        const info = chuanHoaLienKet(item);
+        const nutTaiDrive = info.taiTrucTiep
+          ? `<a class="btn" href="${escapeHtml(info.taiTrucTiep)}" target="_blank" rel="noopener noreferrer">Tải Drive</a>`
+          : "";
+        const pendingBadge = item.status === "pending"
+          ? `<span class="status-badge status-pending">Chờ duyệt</span>`
+          : "";
+        const approveBtn = item.status === "pending"
+          ? `<button class="btn btn-success" type="button" data-approve="${escapeHtml(item.id)}">Duyệt</button>`
+          : "";
+
+        return `
+          <article class="card">
+            <div class="card-top">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="tag ${info.cfg.className}">${escapeHtml(info.cfg.tenApp)}</span>
+                ${pendingBadge}
+              </div>
+              <span class="meta">${escapeHtml(item.thongSo || "")}</span>
+            </div>
+            <h3>${escapeHtml(item.ten)}</h3>
+            <div class="author-meta">Chia sẻ bởi: <strong>${escapeHtml(item.nguoiGui || "Ẩn danh")}</strong></div>
+            <p>${escapeHtml(item.moTa)}</p>
+            <div class="card-actions">
+              <a class="btn btn-primary" href="${escapeHtml(info.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(info.nhanNut)}</a>
+              ${nutTaiDrive}
+              ${approveBtn}
+              <button class="btn" type="button" data-copy="${escapeHtml(info.href)}">Copy link</button>
+              <button class="btn btn-danger" type="button" data-delete="${escapeHtml(item.id)}">Xóa</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    elBoLoc.addEventListener("click", (e) => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      loaiDangChon = btn.dataset.loai;
+      elBoLoc.querySelectorAll(".chip").forEach((c) => c.classList.toggle("active", c === btn));
+      renderDanhSach();
+    });
+
+    elTimKiem.addEventListener("input", (e) => {
+      tuKhoa = e.target.value.trim();
+      renderDanhSach();
+    });
+
+    elDanhSach.addEventListener("click", async (e) => {
+      const btnCopy = e.target.closest("[data-copy]");
+      if (btnCopy) {
+        const link = btnCopy.dataset.copy;
+        try {
+          await navigator.clipboard.writeText(link);
+          hienThongBao("Đã sao chép liên kết vào bộ nhớ tạm.");
+        } catch {
+          hienThongBao("Trình duyệt chặn sao chép tự động, hãy giữ link để copy.");
+        }
+        return;
+      }
+
+      const btnApprove = e.target.closest("[data-approve]");
+      if (btnApprove) {
+        const id = btnApprove.dataset.approve;
+        if (!adminKey) {
+          hienThongBao("Cần Admin Key để duyệt mẫu.");
+          return;
+        }
+        const res = await fetch(`/api/submissions/${encodeURIComponent(id)}/approve`, {
+          method: "PATCH",
+          headers: { "x-admin-key": adminKey }
+        });
+        if (res.ok) {
+          await taiDuLieuTuServer();
+          hienThongBao("Đã duyệt mẫu lên danh sách công khai.");
+        } else {
+          hienThongBao("Không thể duyệt mẫu (kiểm tra Admin Key).");
+        }
+        return;
+      }
+
+      const btnDelete = e.target.closest("[data-delete]");
+      if (btnDelete) {
+        const id = btnDelete.dataset.delete;
+        const mauCanXoa = duLieuMau.find((m) => m.id === id);
+        if (!mauCanXoa) return;
+        if (!window.confirm(`Xóa mẫu "${mauCanXoa.ten}" khỏi danh sách?`)) return;
+
+        try {
+          const headers = adminKey ? { "x-admin-key": adminKey } : {};
+          const res = await fetch(`/api/templates/${encodeURIComponent(id)}`, {
+            method: "DELETE",
+            headers
+          });
+          if (!res.ok) throw new Error("Delete failed");
+          await taiDuLieuTuServer();
+          hienThongBao("Đã xóa mẫu khỏi danh sách.");
+        } catch {
+          const allLocal = taiDuLieu().filter((m) => m.id !== id);
+          localStorage.setItem(KHOA_LUU_TRU, JSON.stringify(allLocal));
+          duLieuMau = duLieuMau.filter((m) => m.id !== id);
+          renderDanhSach();
+          hienThongBao("Đã xóa mẫu trên bộ nhớ trình duyệt.");
+        }
+      }
+    });
+
+    btnCheDoDuyet.addEventListener("click", async () => {
+      if (cheDoXem === "pending") {
+        cheDoXem = "approved";
+        await taiDuLieuTuServer();
+        return;
+      }
+      const key = window.prompt("Nhập Admin Key để xem hàng chờ duyệt:");
+      if (!key) return;
+      adminKey = key;
+      sessionStorage.setItem("kho_mau_admin_key", adminKey);
+      cheDoXem = "pending";
+      await taiDuLieuTuServer();
+    });
+
+    document.getElementById("btnCopySubmitLink").addEventListener("click", async () => {
+      const shareUrl = taoLinkGuiSanPham();
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        hienThongBao("Đã copy link mở form gửi sản phẩm.");
+      } catch {
+        prompt("Copy liên kết gửi sản phẩm:", shareUrl);
+      }
+    });
+
+    function moModal(loaiMacDinh = "") {
+      if (loaiMacDinh && NHAN_LOAI[loaiMacDinh]) {
+        selectLoaiMau.value = loaiMacDinh;
+      }
+      elBackdrop.classList.add("open");
+      elBackdrop.setAttribute("aria-hidden", "false");
+      document.getElementById("tenMau").focus();
+    }
+
+    function dongModal() {
+      elBackdrop.classList.remove("open");
+      elBackdrop.setAttribute("aria-hidden", "true");
+    }
+
+    document.getElementById("btnMoModal").addEventListener("click", () => moModal());
+    document.getElementById("nhomNutThemApp").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-add-loai]");
+      if (!btn) return;
+      moModal(btn.dataset.addLoai);
+    });
+
+    document.getElementById("btnDongModal").addEventListener("click", dongModal);
+    elBackdrop.addEventListener("click", (e) => {
+      if (e.target === elBackdrop) dongModal();
+    });
+
+    document.getElementById("formThemMau").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const ten = document.getElementById("tenMau").value.trim();
+      const nguoiGui = document.getElementById("nguoiGui").value.trim() || "Ẩn danh";
+      const loai = selectLoaiMau.value;
+      const lienKet = document.getElementById("linkMau").value.trim();
+      const thongSo = document.getElementById("thongSo").value.trim();
+      const moTa = document.getElementById("moTa").value.trim();
+
+      if (!ten || !lienKet || !moTa) return;
+      const payload = { ten, nguoiGui, loai, lienKet, thongSo, moTa };
+
+      try {
+        const res = await fetch("/api/submissions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error("Submit failed");
+        e.target.reset();
+        dongModal();
+        await taiDuLieuTuServer();
+        hienThongBao("Đã gửi mẫu! Chờ admin duyệt để hiển thị công khai.");
+      } catch {
+        const allLocal = taiDuLieu();
+        allLocal.unshift({
+          id: `${loai.toLowerCase()}-${Date.now()}`,
+          ...payload,
+          status: "pending"
+        });
+        localStorage.setItem(KHOA_LUU_TRU, JSON.stringify(allLocal));
+        e.target.reset();
+        dongModal();
+        await taiDuLieuTuServer();
+        hienThongBao("Offline: đã lưu tạm vào hàng chờ trình duyệt.");
+      }
+    });
+
+    (function apDungQuerySubmit() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("submit") !== "1") return;
+      if (params.get("ten")) document.getElementById("tenMau").value = params.get("ten");
+      if (params.get("loai") && NHAN_LOAI[params.get("loai")]) {
+        selectLoaiMau.value = params.get("loai");
+      }
+      if (params.get("link")) document.getElementById("linkMau").value = params.get("link");
+      if (params.get("thongSo")) document.getElementById("thongSo").value = params.get("thongSo");
+      if (params.get("moTa")) document.getElementById("moTa").value = params.get("moTa");
+      moModal();
+    })();
+
+    taiDuLieuTuServer();
+  </script>
+</body>
+</html>
